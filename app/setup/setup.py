@@ -6,6 +6,10 @@ from typing import cast
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.repositories.product_repository import ProductRepository
+from app.routers.fridge import router as products_router
+from app.routers.products import router as fridge_router
+from app.services.product_service import ProductService
 from app.setup.db import DatabaseManager
 from app.setup.settings import AppSettings
 
@@ -14,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 def setup_app():
     app = FastAPI(
-        title="Digital Bridge",
+        title="Digital Fridge",
         lifespan=app_lifetime,
     )
 
@@ -27,8 +31,13 @@ def setup_app():
     )
 
     settings = AppSettings()
-
+    product_repository = ProductRepository()
     app.state.db_manager = DatabaseManager(settings.db_url)
+    app.state.product_service = ProductService(product_repository)
+    app.state.is_open = False
+
+    app.include_router(fridge_router)
+    app.include_router(products_router)
 
     return app
 
